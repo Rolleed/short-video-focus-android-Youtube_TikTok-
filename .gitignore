@@ -1,0 +1,48 @@
+# Keystore and signing files (never commit private keys)
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+signing.properties
+
+# Built Android artifacts (publish APKs in GitHub Releases instead)
+*.apk
+*.aab
+*.aar
+*.ap_
+*.dex
+
+# Build and Gradle outputs
+*.class
+bin/
+gen/
+out/
+build/
+.gradle/
+.kotlin/
+captures/
+proguard/
+.externalNativeBuild/
+.cxx/
+
+# Local machine configuration
+local.properties
+
+# IDE files (Android Studio / IntelliJ IDEA / VS Code)
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# OS and temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
+*~
+*.swp

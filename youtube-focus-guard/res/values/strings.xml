@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">YouTube Focus</string>
+    <string name="service_label">YouTube Focus (блокировка Shorts)</string>
+    <string name="service_description">Скрывает YouTube Shorts и возвращает на главный экран, оставляя обычные видео, поиск и подписки доступными.</string>
+</resources>

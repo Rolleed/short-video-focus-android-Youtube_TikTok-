@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TikTok Focus</string>
+    <string name="service_label">TikTok Focus (блокировка ленты)</string>
+    <string name="service_description">Скрывает ленту рекомендаций и подписок в TikTok и перенаправляет во «Входящие», оставляя доступными сообщения и видео от друзей в личке.</string>
+</resources>

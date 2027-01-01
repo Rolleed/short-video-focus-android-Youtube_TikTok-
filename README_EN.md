@@ -4,6 +4,8 @@
 
 Two minimalist Android apps (**TikTok Focus** and **YouTube Focus**) designed to help fight short-form video addiction (doomscrolling). They remove endless recommendation feeds while keeping the useful parts of both apps intact — direct messages with friends and regular long-form videos.
 
+> **Note:** This project was vibe-coded with AI assistance for personal use and is shared "as is". No guarantees, warranty, or active support are provided — use at your own risk.
+
 ## Who This Is For
 
 Anyone who wants to stop falling into endless TikTok and YouTube Shorts feeds without uninstalling the apps or losing DMs, streaks, and regular YouTube videos, search, and subscriptions.
@@ -101,6 +103,8 @@ If you use TikTok in another language, please open an **Issue** with the languag
 ## Disclaimer
 
 This is an unofficial, independent open-source project. It is not affiliated with, endorsed by, or sponsored by **TikTok / ByteDance** or **YouTube / Google**. All trademarks belong to their respective owners.
+
+These apps were vibe-coded with AI assistance for personal use and tested only on the author's device. The author does not provide active support, guarantees compatibility on other phones or future TikTok/YouTube updates, or take responsibility for bugs or issues. Feel free to share compatibility reports in Issues for other users, but please do not expect guaranteed responses or fixes.
 
 Provided "AS IS" without warranty of any kind under the [MIT License](LICENSE).
 

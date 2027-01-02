@@ -1,11 +1,18 @@
 package com.local.youtubefocus;
 
 import android.accessibilityservice.AccessibilityService;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.DisplayMetrics;
@@ -34,6 +41,11 @@ public class YouTubeFocusService extends AccessibilityService {
     private static final long CHECK_DEBOUNCE_MS = 90L;
     private static final long ACTION_THROTTLE_MS = 650L;
     private static final int MAX_NODES = 500;
+    private static final String CHANNEL_ID = "youtube_focus_guard_min";
+    private static final int NOTIF_ID = 1002;
+
+    public static volatile boolean isRunning = false;
+    private static volatile YouTubeFocusService activeInstance = null;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private WindowManager windowManager;
@@ -51,7 +63,30 @@ public class YouTubeFocusService extends AccessibilityService {
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
+        isRunning = true;
+        activeInstance = this;
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+        syncForegroundState();
+    }
+
+    public static void refreshForegroundMode() {
+        YouTubeFocusService svc = activeInstance;
+        if (svc != null) {
+            svc.handler.post(new Runnable() {
+                @Override
+                public void run() {
+                    svc.syncForegroundState();
+                }
+            });
+        }
+    }
+
+    private void syncForegroundState() {
+        if (Prefs.isKeepAliveNotification(this)) {
+            startForegroundNotification();
+        } else {
+            stopForegroundSafe();
+        }
     }
 
     @Override
@@ -84,10 +119,81 @@ public class YouTubeFocusService extends AccessibilityService {
     }
 
     @Override
-    public void onDestroy() {
+    public boolean onUnbind(Intent intent) {
+        isRunning = false;
+        if (activeInstance == this) {
+            activeInstance = null;
+        }
         handler.removeCallbacks(checkRunnable);
         hideOverlay();
+        stopForegroundSafe();
+        return super.onUnbind(intent);
+    }
+
+    @Override
+    public void onDestroy() {
+        isRunning = false;
+        if (activeInstance == this) {
+            activeInstance = null;
+        }
+        handler.removeCallbacks(checkRunnable);
+        hideOverlay();
+        stopForegroundSafe();
         super.onDestroy();
+    }
+
+    private void startForegroundNotification() {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel ch = new NotificationChannel(
+                        CHANNEL_ID,
+                        "Защита YouTube Focus",
+                        NotificationManager.IMPORTANCE_MIN
+                );
+                ch.setShowBadge(false);
+                ch.setSound(null, null);
+                nm.createNotificationChannel(ch);
+            }
+
+            Intent openIntent = new Intent(this, MainActivity.class);
+            openIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            PendingIntent pi = PendingIntent.getActivity(
+                    this,
+                    0,
+                    openIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+
+            Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                    ? new Notification.Builder(this, CHANNEL_ID)
+                    : new Notification.Builder(this);
+
+            Notification notif = builder
+                    .setContentTitle("YouTube Focus — защита MIUI")
+                    .setContentText("Чтобы это уведомление не мешало, отключите уведомления этого приложения в настройках.")
+                    .setStyle(new Notification.BigTextStyle().bigText(
+                            "Защита от выгрузки MIUI активна. Чтобы скрыть это уведомление и оно вам не мешало — зажмите его и отключите уведомления от этого приложения в настройках Android (защита при этом продолжит работать)."
+                    ))
+                    .setSmallIcon(R.drawable.ic_stat_focus)
+                    .setOngoing(true)
+                    .setContentIntent(pi)
+                    .build();
+
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            } else {
+                startForeground(NOTIF_ID, notif);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void stopForegroundSafe() {
+        try {
+            stopForeground(STOP_FOREGROUND_REMOVE);
+        } catch (Exception ignored) {
+        }
     }
 
     private void evaluateActiveScreen() {

@@ -4,18 +4,12 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Subtle focus ring -->
+    <!-- Classic YouTube red badge -->
     <path
-        android:fillColor="#00000000"
-        android:pathData="M54,23 A31,31 0 1,1 53.9,23 Z"
-        android:strokeWidth="2.5"
-        android:strokeColor="#33FFFFFF" />
-    <!-- YouTube red rounded rectangle -->
-    <path
-        android:fillColor="#FF0033"
-        android:pathData="M35,35 L73,35 Q82,35 82,44 L82,64 Q82,73 73,73 L35,73 Q26,73 26,64 L26,44 Q26,35 35,35 Z" />
-    <!-- White play triangle -->
+        android:fillColor="#FF0000"
+        android:pathData="M81.8,40.3 C81.1,37.8 79.2,35.9 76.7,35.2 C72.2,34 54,34 54,34 C54,34 35.8,34 31.3,35.2 C28.8,35.9 26.9,37.8 26.2,40.3 C25,44.8 25,54 25,54 C25,54 25,63.2 26.2,67.7 C26.9,70.2 28.8,72.1 31.3,72.8 C35.8,74 54,74 54,74 C54,74 72.2,74 76.7,72.8 C79.2,72.1 81.1,70.2 81.8,67.7 C83,63.2 83,54 83,54 C83,54 83,44.8 81.8,40.3 Z" />
+    <!-- Centered white play triangle -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M48,45 L48,63 L64,54 Z" />
+        android:pathData="M48,45.5 L48,62.5 L63,54 Z" />
 </vector>

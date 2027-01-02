@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.TextUtils;
@@ -88,6 +89,56 @@ public class MainActivity extends Activity {
             }
         });
         settingsCard.addView(switchEnabled);
+
+        View divider = new View(this);
+        divider.setBackgroundColor(Color.parseColor("#2A2F3A"));
+        LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(1)
+        );
+        divLp.topMargin = dp(14);
+        divLp.bottomMargin = dp(14);
+        settingsCard.addView(divider, divLp);
+
+        Switch switchNotif = new Switch(this);
+        switchNotif.setText("Тихое уведомление (усиленная защита MIUI)");
+        switchNotif.setTextColor(Color.WHITE);
+        switchNotif.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        switchNotif.setChecked(Prefs.isKeepAliveNotification(this));
+        switchNotif.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                Prefs.setKeepAliveNotification(MainActivity.this, isChecked);
+                YouTubeFocusService.refreshForegroundMode();
+            }
+        });
+        settingsCard.addView(switchNotif);
+
+        TextView notifHint = new TextView(this);
+        notifHint.setText("По умолчанию выключено. Если MIUI выгружает службу при очистке трея, включите этот переключатель, а затем отключите уведомления от этого приложения — защита останется активной, а уведомление исчезнет.");
+        notifHint.setTextColor(Color.parseColor("#8B92A0"));
+        notifHint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        LinearLayout.LayoutParams nhLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        nhLp.topMargin = dp(6);
+        settingsCard.addView(notifHint, nhLp);
+
+        Button btnNotifSettings = makeButton("Настройки уведомлений приложения", Color.parseColor("#272C36"));
+        btnNotifSettings.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openAppNotificationSettings();
+            }
+        });
+        LinearLayout.LayoutParams nsLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        nsLp.topMargin = dp(10);
+        settingsCard.addView(btnNotifSettings, nsLp);
+
         root.addView(settingsCard, cardParams());
 
         Button btnAccessibility = makeButton("Открыть настройки спецвозможностей", Color.parseColor("#DC2626"));
@@ -131,11 +182,15 @@ public class MainActivity extends Activity {
     }
 
     private void refreshServiceStatus() {
-        boolean active = isAccessibilityServiceEnabled();
-        if (active) {
+        boolean enabledInSettings = isAccessibilityServiceEnabled();
+        if (enabledInSettings && YouTubeFocusService.isRunning) {
             statusBadge.setText("● Защита активна");
             statusBadge.setTextColor(Color.parseColor("#22C55E"));
-            statusHint.setText("Служба спецвозможностей включена. При открытии Shorts экран перекроется и вернёт вас на «Главную» или назад.");
+            statusHint.setText("Служба спецвозможностей включена и работает. При открытии Shorts экран перекроется и вернёт вас на «Главную» или назад.");
+        } else if (enabledInSettings) {
+            statusBadge.setText("● Служба остановлена системой");
+            statusBadge.setTextColor(Color.parseColor("#F59E0B"));
+            statusHint.setText("MIUI/система выгрузила службу. Нажмите кнопку ниже, выключите и снова включите «YouTube Focus» один раз.");
         } else {
             statusBadge.setText("● Служба не включена");
             statusBadge.setTextColor(Color.parseColor("#EF4444"));
@@ -172,6 +227,18 @@ public class MainActivity extends Activity {
         return false;
     }
 
+    private void openAppNotificationSettings() {
+        try {
+            Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+            startActivity(intent);
+        } catch (Exception e) {
+            Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            fallback.setData(Uri.fromParts("package", getPackageName(), null));
+            startActivity(fallback);
+        }
+    }
+
     private void openYouTube() {
         String[] pkgs = new String[]{
                 "com.google.android.youtube",
@@ -180,7 +247,9 @@ public class MainActivity extends Activity {
         for (String pkg : pkgs) {
             Intent intent = getPackageManager().getLaunchIntentForPackage(pkg);
             if (intent != null) {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(intent);
+                finishAndRemoveTask();
                 return;
             }
         }
